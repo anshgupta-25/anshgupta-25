@@ -84,11 +84,11 @@ const g = (cls, delay, body) => `<g ${an(cls, delay)}>${body}</g>`;
 
 function css(t) {
   return `text{font-family:${MONO}}.sans{font-family:${SANS}}
-.up,.pop,.flip,.drop,.redraw,.lit{transform-box:fill-box;transform-origin:center}
+.up,.pop,.flip,.drop,.redraw{transform-box:fill-box;transform-origin:center}
 .up{animation:up .8s cubic-bezier(.2,.7,.2,1) both}.pop{animation:pop .6s cubic-bezier(.3,1.5,.5,1) both}
 .flip{animation:flip .7s cubic-bezier(.2,.7,.2,1) both}
 .redraw{animation:redraw 14s cubic-bezier(.3,1.3,.5,1) infinite both}.drop{animation:drop 14s cubic-bezier(.2,.8,.3,1) infinite both}
-.wave{animation:wave 6s ease-in-out infinite}.lit{animation:lit 6s ease-in-out infinite}
+.wave{animation:wave 6s ease-in-out infinite}.hop{animation:hop 6s ease-in-out infinite}
 .spark{opacity:0;animation:spark 5s ease-in-out infinite}.blink{animation:blink 1.1s steps(1) infinite}
 .pulse{transform-box:fill-box;transform-origin:center;opacity:0;animation:pulse 2.4s ease-out infinite}
 .orbit{stroke-dasharray:9 91;animation:orbit 9s linear infinite}
@@ -99,7 +99,7 @@ function css(t) {
 @keyframes redraw{0%{opacity:0;transform:scale(.2)}5%,95%{opacity:1;transform:none}98%,100%{opacity:0;transform:scale(.2)}}
 @keyframes drop{0%{opacity:0;transform:translateY(-40px)}5%,95%{opacity:1;transform:none}98%,100%{opacity:0;transform:translateY(6px)}}
 @keyframes wave{0%,18%,100%{opacity:1}9%{opacity:.4}}
-@keyframes lit{0%,16%,100%{fill:${t.accent};transform:none}8%{fill:${t.peak};transform:translateY(-3px)}}
+@keyframes hop{0%,14%,100%{transform:none}7%{transform:translateY(-5px)}}
 @keyframes spark{0%,100%{opacity:0}50%{opacity:1}}
 @keyframes blink{50%{fill-opacity:0}}
 @keyframes pulse{0%{opacity:.7;transform:scale(1)}80%,100%{opacity:0;transform:scale(3)}}
@@ -217,54 +217,75 @@ async function fetchStats(login) {
 }
 
 // ---------------------------------------------------------------- cards
+// Mixes a list of colours: p = 0 gives the first, p = 1 the last.
+function ramp(list, p) {
+  const f = Math.max(0, Math.min(1, p)) * (list.length - 1), i = Math.min(list.length - 2, Math.floor(f)), k = f - i;
+  const c = (h, s) => (parseInt(h.slice(1), 16) >> s) & 255;
+  return "#" + [16, 8, 0].map((s) => Math.round(c(list[i], s) * (1 - k) + c(list[i + 1], s) * k).toString(16).padStart(2, "0")).join("");
+}
 function headerCard(t, L) {
-  const N = avatar.length, step = L.m ? 6 : 7, cs = step - 1;
-  const size = N * step, px = L.m ? (L.w - size) / 2 : 30, py = 30;
-  let body = `<defs><pattern id="pg" x="${px}" y="${py}" width="${step}" height="${step}" patternUnits="userSpaceOnUse"><rect width="${cs}" height="${cs}" rx="1" fill="${t.grid}"/></pattern></defs>`;
-  body += box(px - 9, py - 9, size + 17, size + 17, t.tile, 12, `stroke="${t.border}"`) + `<rect x="${px}" y="${py}" width="${size}" height="${size}" fill="url(#pg)"/>`;
-  // portrait, grouped by diagonal so that light can sweep across it
+  const light = t.name === "light", words = cfg.fullName.toUpperCase().split(" ");
+  const cols = Math.max(...words.map((w) => w.length * 6 - 1)), rows = words.length * 9 - 2;
+  const size = L.m ? 262 : 316, px = L.m ? (L.w - size) / 2 : 30, py = 30;
+  const left = L.m ? L.pad : px + size + 36, avail = L.w - left - L.pad;
+
+  // portrait on a dark screen in both themes, so the face always glows
+  // avatar-grid.json holds brightness 1-100 per cell, 0 for background
+  const n = avatar.length, st = size / n, cs = r2(st - 0.55), tones = ["#3d0d11", "#6d161b", "#b32629", "#ee4a42", "#ff8a7b", "#ffc9bc", "#fff3ee"];
+  let body = `<defs><radialGradient id="scr" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#5c1518"/><stop offset=".6" stop-color="#26090c"/><stop offset="1" stop-color="#120607"/></radialGradient>
+<pattern id="pg" x="${px}" y="${py}" width="${r2(st * 2)}" height="${r2(st * 2)}" patternUnits="userSpaceOnUse"><circle cx="${r2(st)}" cy="${r2(st)}" r=".9" fill="#ff7466" opacity=".16"/></pattern>
+<clipPath id="pc"><rect x="${px}" y="${py}" width="${size}" height="${size}" rx="18"/></clipPath></defs>`;
   const diag = [];
   avatar.forEach((row, i) => row.forEach((v, j) => {
     if (!v) return;
-    const lv = t.name === "light" ? 6 - v : v;
-    (diag[(i + j) >> 1] ??= []).push(box(px + j * step, py + i * step, cs, cs, t.lv[lv], 1));
+    const fill = ramp(tones, Math.round(Math.max(0, (v - 5) / 72) ** 0.85 * 16) / 16);
+    ((diag[(i + j) >> 1] ??= {})[fill] ??= []).push(`M${r2(px + j * st)} ${r2(py + i * st)}h${cs}v${cs}h-${cs}z`);
   }));
-  diag.forEach((cells, d) => { body += g("pop", 0.1 + d * 0.035, g("wave", 2.5 + d * 0.05, cells.join(""))); });
+  let face = "";
+  diag.forEach((byFill, d) => {
+    face += g("pop", 0.1 + d * 0.025, g("wave", 2.5 + d * 0.035, Object.entries(byFill).map(([f, p]) => `<path fill="${f}" d="${p.join("")}"/>`).join("")));
+  });
+  body += box(px, py, size, size, "url(#scr)", 18) + `<g clip-path="url(#pc)"><rect x="${px}" y="${py}" width="${size}" height="${size}" fill="url(#pg)"/>${face}</g>`
+    + box(px, py, size, size, "none", 18, `stroke="${light ? "#c4211c" : "#7a2326"}" stroke-width="1.5"`);
 
-  // name in contribution squares
-  const letters = [...cfg.name.toUpperCase().slice(0, 6)];
-  const cols = letters.length * 6 + 1, rows = 9;
-  const left = L.m ? L.pad : px + size + 36, avail = L.w - left - L.pad;
-  const ns = Math.min(19, avail / cols), cw = ns - 2.2, nx = L.m ? (L.w - cols * ns) / 2 : left, ny = L.m ? py + size + 28 : 36;
-  const on = new Set();
-  letters.forEach((ch, li) => (FONT[ch] || FONT[" "]).forEach((row, r) => [...row].forEach((b, c) => { if (b === "1") on.add(`${r + 1},${li * 6 + c + 1}`); })));
-  seed = 11;
-  for (let c = 0; c < cols; c++) {
-    let lit = "";
-    for (let r = 0; r < rows; r++) {
-      const x = nx + c * ns, y = ny + r * ns;
-      if (on.has(`${r},${c}`)) lit += `<rect x="${r2(x)}" y="${r2(y)}" width="${r2(cw)}" height="${r2(cw)}" rx="2.5"/>`;
-      body += box(x, y, cw, cw, t.grid, 2.5);
-      if (!on.has(`${r},${c}`) && rand() < 0.4) body += box(x, y, cw, cw, t.lv[1], 2.5, an("spark", rand() * 5));
+  // full name, one word per line, coloured from top to bottom
+  const ns = Math.min(15.2, (avail + 1) / cols), cw = r2(ns - 1.2), ny = L.m ? py + size + 28 : py + 2;
+  const shades = light ? ["#ff5a4f", "#d92f2a", "#8f1512"] : ["#ffc9be", "#ff5a50", "#c42b2b"];
+  words.forEach((word, wi) => {
+    const top = wi * 9;
+    [...word].forEach((ch, li) => {
+      for (let c = 0; c < 5; c++) {
+        let lit = "";
+        (FONT[ch] || FONT[" "]).forEach((row, r) => { if (row[c] === "1") lit += box(left + (li * 6 + c) * ns, ny + (top + r) * ns, cw, cw, ramp(shades, r / 6), 2.5); });
+        const k = li * 6 + c + wi * 6;
+        if (lit) body += g("pop", 0.4 + k * 0.035, g("hop", 2.5 + k * 0.06, lit));
+      }
+    });
+    // spare columns after a short word become a small twinkling field
+    seed = 11 + wi;
+    for (let c = word.length * 6; c < cols; c++) for (let r = 0; r < 7; r++) {
+      const x = left + c * ns, y = ny + (top + r) * ns;
+      body += box(x, y, cw, cw, t.grid, 2.5, 'opacity=".7"');
+      if (rand() < 0.6) body += box(x, y, cw, cw, t.lv[1 + Math.floor(rand() * 4)], 2.5, an("spark", rand() * 5));
     }
-    if (lit) body += g("pop", 0.5 + c * 0.05, `<g fill="${t.accent}" ${an("lit", 2.5 + c * 0.07)}>${lit}</g>`);
-  }
+  });
 
   // tagline, location, status
-  const size2 = 16, lines = wrap(cfg.tagline, chars(avail - 14, size2));
-  let y = ny + rows * ns + (L.m ? 32 : 36);
+  const ts = L.m ? 16 : 15, lines = wrap(cfg.tagline, chars(avail - 14, ts));
+  let y = ny + rows * ns + (L.m ? 32 : 30);
   lines.forEach((l, i) => {
     const caret = i === lines.length - 1 ? `<tspan class="blink" fill="${t.accent}"> ▍</tspan></text>` : "</text>";
-    body += g("up", 1.5 + i * 0.15, txt(left, y, l, { size: size2, fill: t.text, bold: true }).replace("</text>", caret));
+    body += g("up", 1.5 + i * 0.15, txt(left, y, l, { size: ts, fill: t.text, bold: true }).replace("</text>", caret));
     y += 23;
   });
-  y += 6;
+  y += 3;
   body += g("up", 1.9, box(left, y - 10, 9, 9, t.accent, 2) + txt(left + 19, y, cfg.location, { size: 13, fill: t.muted, max: avail - 19 }));
   if (cfg.status) {
-    y += 25;
-    body += g("up", 2.1, `<circle class="pulse" cx="${left + 4.5}" cy="${r2(y - 5)}" r="4.5" fill="${t.ok}"/><circle cx="${left + 4.5}" cy="${r2(y - 5)}" r="4.5" fill="${t.ok}"/>` + txt(left + 19, y, cfg.status, { size: 13, fill: t.text, max: avail - 19 }));
+    y += 23;
+    const dot = `cx="${left + 4.5}" cy="${r2(y - 5)}" r="4.5" fill="${t.ok}"/>`;
+    body += g("up", 2.1, `<circle class="pulse" ${dot}<circle ${dot}` + txt(left + 19, y, cfg.status, { size: 13, fill: t.text, max: avail - 19 }));
   }
-  return card(t, L.w, L.m ? y + 26 : py + size + 30, body);
+  return card(t, L.w, Math.max(y + 26, L.m ? 0 : py + size + 30), body);
 }
 
 function hash(s) {
@@ -390,10 +411,10 @@ function langCard(t, L, stats) {
     body += box(x, y, s, s, t.grid, 3) + box(x, y, s, s, shades[li], 3, an("redraw", 0.2 + (r + c) * 0.09));
   });
   const lx = L.m ? L.pad : L.pad + 10 * st + 44, ly = L.m ? y0 + 5 * st + 28 : y0 + 16, gapY = L.m ? 31 : 38;
-  const bx = lx + (L.m ? 134 : 158), bw = L.w - L.pad - 52 - bx;
+  const bx = lx + (L.m ? 156 : 166), bw = L.w - L.pad - 52 - bx;
   langs.forEach(([n, p], i) => {
     const y = ly + i * gapY;
-    body += g("up", 0.4 + i * 0.12, box(lx, y - 12, 14, 14, shades[i], 3.5) + txt(lx + 24, y, n, { size: 13.5, fill: t.text, max: bx - lx - 32 })
+    body += g("up", 0.4 + i * 0.12, box(lx, y - 12, 14, 14, shades[i], 3.5) + txt(lx + 24, y, n, { size: 13.5, fill: t.text, max: bx - lx - 26 })
       + box(bx, y - 9, bw, 8, t.grid, 4) + box(bx, y - 9, Math.max(8, bw * (p / 100)), 8, shades[i], 4)
       + txt(L.w - L.pad, y, p + "%", { size: 13.5, fill: t.text, bold: true, anchor: "end" }));
   });
