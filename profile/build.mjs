@@ -195,7 +195,8 @@ async function fetchStats(login) {
   let stars = 0;
   for (const r of u.repositories.nodes) {
     stars += r.stargazerCount;
-    for (const e of r.languages.edges) langSize[e.node.name] = (langSize[e.node.name] || 0) + e.size;
+    // notebooks store their outputs, so their size would drown out real code
+    for (const e of r.languages.edges) if (e.node.name !== "Jupyter Notebook") langSize[e.node.name] = (langSize[e.node.name] || 0) + e.size;
   }
   const total = Object.values(langSize).reduce((a, b) => a + b, 0) || 1;
   let langs = Object.entries(langSize).sort((a, b) => b[1] - a[1]).map(([n, s]) => [n, Math.round((s / total) * 100)]);
@@ -366,7 +367,7 @@ function stackCard(t, L) {
 }
 
 function statsCard(t, L, stats) {
-  const items = [["commits", stats.commits], [L.m ? "PRs" : "pull requests", stats.prs], ["issues", stats.issues], ["stars", stats.stars], ["repos", stats.repos]];
+  const items = [["commits", stats.commits], ["stars", stats.stars], ["repos", stats.repos]];
   const max = Math.max(...items.map((x) => x[1]), 1);
   const colW = (L.w - 2 * L.pad) / items.length, base = L.m ? 218 : 244, bs = L.m ? 11 : 14, gap = 3, nc = L.m ? 3 : 4;
   let body = heading(t, L, "stats", "git shortlog -sn --all", stats.sample);
@@ -381,7 +382,7 @@ function statsCard(t, L, stats) {
     }
     body += g("up", 0.6 + i * 0.12, txt(cx, base + 32, fmt(v), { size: L.m ? 19 : 24, fill: t.text, bold: true, anchor: "middle" }) + txt(cx, base + 53, label, { size: 12.5, fill: t.muted, anchor: "middle", max: colW - 4 }));
   });
-  body += txt(L.w / 2, base + 80, "commits: past year · everything else: all time", { size: 12, fill: t.muted, anchor: "middle", max: L.w - 2 * L.pad });
+  body += txt(L.w / 2, base + 80, "commits: past year · public stars and repos", { size: 12, fill: t.muted, anchor: "middle", max: L.w - 2 * L.pad });
   return card(t, L.w, base + 100, body);
 }
 
@@ -392,7 +393,7 @@ function langCard(t, L, stats) {
   langs.forEach(([, p], li) => { for (let k = 0; k < p && cells.length < 100; k++) cells.push(li); });
   while (cells.length < 100) cells.push(langs.length - 1);
   const per = L.m ? 20 : 10, st = L.m ? (L.w - 2 * L.pad + 3) / 20 : 23, s = st - 3, y0 = 62;
-  let body = heading(t, L, "languages", "100 squares = 100% of code", stats.sample);
+  let body = heading(t, L, "languages", L.m ? "excludes notebooks" : "100 squares = 100% of code, excludes notebooks", stats.sample);
   cells.forEach((li, i) => {
     const r = Math.floor(i / per), c = i % per, x = L.pad + c * st, y = y0 + r * st;
     body += box(x, y, s, s, t.grid, 3) + box(x, y, s, s, shades[li], 3, an("redraw", 0.2 + (r + c) * 0.09));
