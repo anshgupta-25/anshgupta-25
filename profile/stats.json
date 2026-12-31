@@ -1,6 +1,6 @@
 {
  "sample": false,
- "fetchedAt": "2026-12-31T18:29:52.341Z",
+ "fetchedAt": "2026-12-31T18:34:47.476Z",
  "commits": 1487,
  "prs": 2,
  "issues": 0,
@@ -8,28 +8,28 @@
  "repos": 28,
  "languages": [
   [
-   "Jupyter Notebook",
-   74
-  ],
-  [
    "TypeScript",
-   19
+   73
   ],
   [
    "Python",
-   3
+   12
   ],
   [
    "JavaScript",
-   2
+   6
   ],
   [
    "CSS",
-   1
+   5
+  ],
+  [
+   "HTML",
+   2
   ],
   [
    "Other",
-   1
+   2
   ]
  ],
  "days": [
