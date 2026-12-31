@@ -1,0 +1,33 @@
+name: Profile cards
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "17 3 * * *"   # every day, 08:47 IST
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Draw cards with real numbers
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: node profile/build.mjs --fetch
+      - name: Save cards
+        run: |
+          # Your name, but an address linked to no account, so that these automatic
+          # commits never count towards the contribution streak shown on the cards.
+          git config user.name "${{ github.repository_owner }}"
+          git config user.email "profile-cards@localhost"
+          git add profile README.md
+          git diff --cached --quiet || git commit -m "Update profile cards"
+          git push

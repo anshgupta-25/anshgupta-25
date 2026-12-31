@@ -1,0 +1,226 @@
+{
+  "username": "anshgupta-25",
+  "name": "ANSH",
+  "fullName": "Ansh Gupta",
+  "tagline": "Software engineer building LLM agents and RAG",
+  "location": "Phagwara, Punjab, India",
+  "status": "Open to SDE / GenAI / FDE roles",
+  "about": [
+    {
+      "msg": "co-founded BloomVista Journeys, built bloomvista.in end to end",
+      "when": "now",
+      "head": true
+    },
+    {
+      "msg": "trained TumorVision: YOLO11n, 94.4% mAP@0.5 on unseen scans",
+      "when": "Dec 2026"
+    },
+    {
+      "msg": "passed Azure AI Cloud Developer Associate with 958/1000",
+      "when": "Dec 2026"
+    },
+    {
+      "msg": "shipped Settlio, an AI expense-splitting app, to Google Play",
+      "when": "Aug 2026"
+    },
+    {
+      "msg": "merged 35+ PRs into CodersZ as an SDE intern at Zent",
+      "when": "Jun 2026"
+    },
+    {
+      "msg": "2nd of 500+ teams at DataForge'26, IIT Roorkee",
+      "when": "Feb 2026"
+    },
+    {
+      "msg": "web agent shortlisted for evaluation by the Indian Army",
+      "when": "Nov 2025"
+    },
+    {
+      "msg": "init: B.Tech CSE (Generative AI) at LPU",
+      "when": "Aug 2024"
+    }
+  ],
+  "experience": [
+    {
+      "role": "Co-Founder, Tech & Growth",
+      "org": "BloomVista Journeys",
+      "when": "Nov 2026 - Present",
+      "start": "2026-11",
+      "desc": "Built and run bloomvista.in end to end; 20+ travellers have completed trips"
+    },
+    {
+      "role": "Software Engineer Intern",
+      "org": "Zent Corporation",
+      "when": "Jan 2026 - Jun 2026",
+      "start": "2026-01",
+      "end": "2026-06",
+      "desc": "35+ merged PRs: APIs, DB migrations, AWS RDS, notification system"
+    },
+    {
+      "role": "Campus Ambassador",
+      "org": "E-Summit'26, IIT Roorkee",
+      "when": "Nov 2025 - Feb 2026",
+      "start": "2025-11",
+      "end": "2026-02",
+      "desc": "Led student outreach and registrations"
+    }
+  ],
+  "stack": [
+    "python",
+    "cplusplus",
+    "typescript",
+    "javascript",
+    "react",
+    "tanstack",
+    "tailwindcss",
+    "nodedotjs",
+    "express",
+    "fastapi",
+    "socketdotio",
+    "supabase",
+    "postgresql",
+    "mongodb",
+    "mysql",
+    "firebase",
+    "langchain",
+    "pytorch",
+    "opencv",
+    "ultralytics",
+    "googlecloud",
+    "kubernetes",
+    "vercel",
+    "git"
+  ],
+  "projects": [
+    {
+      "title": "BloomVista Journeys",
+      "desc": "Travel platform: trip builder, quotes, bookings and a full admin suite.",
+      "tags": "TanStack · React · Supabase",
+      "badge": "live",
+      "url": "https://bloomvista.in",
+      "art": "plane"
+    },
+    {
+      "title": "TumorVision",
+      "desc": "Brain tumour detection in MRI. 94.4% mAP@0.5 at 13.5 ms a slice. Educational only.",
+      "tags": "PyTorch · YOLO11 · FastAPI",
+      "badge": "computer vision",
+      "url": "https://github.com/anshgupta-25/TumorVision",
+      "art": "scan"
+    },
+    {
+      "title": "Settlio",
+      "desc": "AI-powered expense splitting with UPI settle-up and PDF/CSV reports.",
+      "tags": "Firebase · UPI · AI",
+      "badge": "on Google Play",
+      "url": "https://play.google.com/store/apps/details?id=com.settlio.settlio",
+      "art": "rupee"
+    },
+    {
+      "title": "GhostCut",
+      "desc": "DataForge'26 build: finds LLM hallucinations and traces answers to sources.",
+      "tags": "RAG · LLM evaluation",
+      "badge": "2nd of 500+ teams",
+      "url": "https://github.com/anshgupta-25/GhostCut---Rag",
+      "art": "ghost"
+    },
+    {
+      "title": "DevHireX",
+      "desc": "Hiring platform with real-time chat, live alerts and application tracking.",
+      "tags": "React · Node · Socket.IO",
+      "badge": "full stack",
+      "url": "https://github.com/anshgupta-25/DevHireX",
+      "art": "briefcase"
+    },
+    {
+      "title": "Web Navigator Agent",
+      "desc": "LLM agent that browses sites, extracts data and writes summaries.",
+      "tags": "Playwright · LangChain",
+      "badge": "Indian Army shortlist",
+      "url": "",
+      "art": "cursor"
+    }
+  ],
+  "links": [
+    {
+      "label": "LinkedIn",
+      "icon": "linkedin",
+      "url": "https://www.linkedin.com/in/ansh-gupta-2a4127330"
+    },
+    {
+      "label": "GitHub",
+      "icon": "github",
+      "url": "https://github.com/anshgupta-25"
+    },
+    {
+      "label": "Email",
+      "icon": "gmail",
+      "url": "mailto:gupta.ansh2506@gmail.com"
+    },
+    {
+      "label": "Portfolio",
+      "icon": "globe",
+      "url": "https://anshgupta.me"
+    }
+  ],
+  "wins": [
+    {
+      "big": "2nd",
+      "of": "of 500+ teams",
+      "title": "DataForge'26",
+      "sub": "IIT Roorkee, Feb 2026"
+    },
+    {
+      "big": "Top 7",
+      "of": "of 1,000+ people",
+      "title": "HacXLerate 2025",
+      "sub": "Finalist, Jan 2025"
+    },
+    {
+      "big": "#199",
+      "of": "global rank",
+      "title": "Google Cloud Arcade",
+      "sub": "Legend Tier, 121 badges"
+    }
+  ],
+  "certs": [
+    {
+      "name": "Azure AI Cloud Developer Associate",
+      "code": "AI-200",
+      "score": 958,
+      "when": "Dec 2026"
+    },
+    {
+      "name": "Azure AI Engineer Associate",
+      "code": "AI-102",
+      "score": 845,
+      "when": "May 2026"
+    },
+    {
+      "name": "Azure Data Fundamentals",
+      "code": "DP-900",
+      "score": 940,
+      "when": "Dec 2025"
+    },
+    {
+      "name": "Azure AI Fundamentals",
+      "code": "AI-900",
+      "when": "May 2025"
+    },
+    {
+      "name": "Azure Fundamentals",
+      "code": "AZ-900",
+      "when": "Dec 2024"
+    },
+    {
+      "name": "OCI AI Foundations Associate",
+      "code": "Oracle",
+      "when": "Oct 2025"
+    },
+    {
+      "name": "AI Cloud Database Services Pro",
+      "code": "Oracle",
+      "when": "Sep 2025"
+    }
+  ]
+}
