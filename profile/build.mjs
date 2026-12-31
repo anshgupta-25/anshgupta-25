@@ -13,7 +13,7 @@ mkdirSync(OUT, { recursive: true });
 
 const cfg = JSON.parse(readFileSync(join(DIR, "config.json"), "utf8"));
 const icons = JSON.parse(readFileSync(join(DIR, "icons.json"), "utf8"));
-const avatar = JSON.parse(readFileSync(join(DIR, "avatar-grid.json"), "utf8"));
+const portrait = readFileSync(join(DIR, "portrait.jpg")).toString("base64"); // square, 640x640
 const STATS_FILE = join(DIR, "stats.json");
 
 // ---------------------------------------------------------------- themes
@@ -230,23 +230,12 @@ function headerCard(t, L) {
   const size = L.m ? 262 : 316, px = L.m ? (L.w - size) / 2 : 30, py = 30;
   const left = L.m ? L.pad : px + size + 36, avail = L.w - left - L.pad;
 
-  // portrait on a dark screen in both themes, so the face always glows
-  // avatar-grid.json holds brightness 1-100 per cell, 0 for background
-  const n = avatar.length, st = size / n, cs = r2(st - 0.55), tones = ["#3d0d11", "#6d161b", "#b32629", "#ee4a42", "#ff8a7b", "#ffc9bc", "#fff3ee"];
-  let body = `<defs><radialGradient id="scr" cx=".5" cy=".45" r=".7"><stop offset="0" stop-color="#5c1518"/><stop offset=".6" stop-color="#26090c"/><stop offset="1" stop-color="#120607"/></radialGradient>
-<pattern id="pg" x="${px}" y="${py}" width="${r2(st * 2)}" height="${r2(st * 2)}" patternUnits="userSpaceOnUse"><circle cx="${r2(st)}" cy="${r2(st)}" r=".9" fill="#ff7466" opacity=".16"/></pattern>
-<clipPath id="pc"><rect x="${px}" y="${py}" width="${size}" height="${size}" rx="18"/></clipPath></defs>`;
-  const diag = [];
-  avatar.forEach((row, i) => row.forEach((v, j) => {
-    if (!v) return;
-    const fill = ramp(tones, Math.round(Math.max(0, (v - 5) / 72) ** 0.85 * 16) / 16);
-    ((diag[(i + j) >> 1] ??= {})[fill] ??= []).push(`M${r2(px + j * st)} ${r2(py + i * st)}h${cs}v${cs}h-${cs}z`);
-  }));
-  let face = "";
-  diag.forEach((byFill, d) => {
-    face += g("pop", 0.1 + d * 0.025, g("wave", 2.5 + d * 0.035, Object.entries(byFill).map(([f, p]) => `<path fill="${f}" d="${p.join("")}"/>`).join("")));
-  });
-  body += box(px, py, size, size, "url(#scr)", 18) + `<g clip-path="url(#pc)"><rect x="${px}" y="${py}" width="${size}" height="${size}" fill="url(#pg)"/>${face}</g>`
+  // red portrait under a fine grid of boxes; embedded, because an SVG shown as an image cannot load files
+  const st = r2(size / 64);
+  let body = `<defs><pattern id="pg" x="${px}" y="${py}" width="${st}" height="${st}" patternUnits="userSpaceOnUse"><path d="M0 0H${st}M0 0V${st}" fill="none" stroke="#1a0507" stroke-width=".9" stroke-opacity=".42"/></pattern>
+<clipPath id="pc"><rect x="${px}" y="${py}" width="${size}" height="${size}" rx="18"/></clipPath></defs>
+<g clip-path="url(#pc)">${box(px, py, size, size, "#180508")}<image class="up" href="data:image/jpeg;base64,${portrait}" x="${px}" y="${py}" width="${size}" height="${size}"/>
+<rect x="${px}" y="${py}" width="${size}" height="${size}" fill="url(#pg)"/><rect class="shine fx" x="${px}" y="${py}" width="110" height="${size}" fill="url(#sh)"/></g>`
     + box(px, py, size, size, "none", 18, `stroke="${light ? "#c4211c" : "#7a2326"}" stroke-width="1.5"`);
 
   // full name, one word per line, coloured from top to bottom
